@@ -111,8 +111,8 @@ def run_sub_strategy(
     signal_lag : int, optional
         Days by which the slow signal is lagged when gating daily slot
         positions. ``1`` (default) uses the previous close, which was known when
-        the position was held. ``0`` uses the same day's close, as the original
-        spreadsheet did; that is look-ahead and is kept only so the tests can
+        the position was held. ``0`` uses the same day's close, as the first
+        version did; that is look-ahead and is kept only so the tests can
         demonstrate it (``docs/AUDIT.md``).
     roster_lag : int, optional
         Days between selecting a roster (at the rebalance close) and that

@@ -1,9 +1,9 @@
 # ETF momentum
 
-A learning project. My father gave me a momentum strategy he had built in Excel. I
-rebuilt it in Python, checked it for mistakes, and found one that made the results look
-better than they were. This repo has the full method, the corrected code and results on
-free Yahoo Finance prices.
+I built this ETF momentum strategy in Python to learn how to test an investment idea
+properly. I gathered the price data, wrote the backtest, and then tried to prove myself
+wrong. I found a mistake that had made my results look better than they were, fixed it, and
+tested the strategy on new data. This repo has the full method, the code and the results.
 
 **This is not investment advice.**
 
@@ -96,15 +96,14 @@ Exact definitions: [strategy](docs/STRATEGY.md) | [overbought rules](docs/OVERBO
 
 ## The mistake I found
 
-The spreadsheet, and my first Python version, decided whether to hold an ETF on a given
-day using **that same day's closing price**. When an ETF fell enough to turn its score
-negative, the backtest recorded it as already sold and skipped the loss. Nobody could
-have traded that way.
+My first version decided whether to hold an ETF on a given day using **that same day's
+closing price**. When an ETF fell enough to turn its score negative, the backtest recorded
+it as already sold and skipped the loss. Nobody could have traded that way.
 
 This is look-ahead bias, and it made the results look better. The code now uses the
 previous day's close, and a [test](tests/test_lookahead.py) shows the difference.
 
-The spreadsheet's original divergence measure had a similar problem: some early values
+The first divergence measure had a similar problem: some early values
 used data from years later. I left it out and rebuilt the measure. The
 [audit](docs/AUDIT.md) explains both.
 

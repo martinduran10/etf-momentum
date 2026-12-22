@@ -18,8 +18,8 @@ confirms that the position held on day `t` does not move (`tests/test_runs.py`).
 
 ## 1. The daily toggle
 
-**The problem.** A holding moves to cash when its signal is not positive. The original
-spreadsheet, and my first Python version, used day `t`'s signal to decide whether the
+**The problem.** A holding moves to cash when its signal is not positive. The first
+version used day `t`'s signal to decide whether the
 holding earned day `t`'s return:
 
 ```python
@@ -42,11 +42,11 @@ only so the test can show the problem.
 ## 2. The original divergence percentile
 
 **What it was meant to do.** Each day, average the five largest momentum signals, subtract
-the average of the five smallest, and rank that gap against history. The spreadsheet used
-one 210-day signal and Excel's `PERCENTRANK.INC`.
+the average of the five smallest, and rank that gap against history. The first
+version, in Excel, used one 210-day signal and the `PERCENTRANK.INC` function.
 
 **What the formula does.** I recalculated it for every day and matched all of the
-spreadsheet's values.
+original values.
 
 | Dates | What is ranked | Compared with | Uses later dates? |
 |---|---|---|---|
@@ -59,8 +59,8 @@ So for the first 186 trading days, 65 of them inside this backtest, the value is
 day's rank at all. It takes one reading from years later and compares it with a window that
 also runs into the future.
 
-A note in the spreadsheet suggests using later rows was deliberate: the early months had
-little history to rank against. That does not make the values usable in a backtest.
+Using later rows appears to have been deliberate: the early months had little history to
+rank against. That does not make the values usable in a backtest.
 
 **What I did.** I did not run it, and there are no results for it here. Repairing only the
 early dates would create a new version after seeing results, so I did not do that either.
@@ -69,8 +69,8 @@ signal and ranks every day only against the past.
 
 ## 3. The original overbought flags
 
-They were partly entered by hand, and two of the four rules need data I don't have. I can't
-check when each flag was decided, so hindsight can't be ruled out. The results use only the
+They were partly entered by hand, and two of the four rules need data I don't have. There is
+no record of when each flag was decided, so hindsight can't be ruled out. The results use only the
 two rules that can be recalculated from prices.
 
 ## 4. Other points

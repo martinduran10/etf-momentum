@@ -1,6 +1,6 @@
 # Individual-ETF overbought screen
 
-A separate idea from the original strategy: skip single ETFs that look stretched. The code
+An extension of the main strategy: skip single ETFs that look stretched. The code
 is in `src/individual_overbought.py`. **It has not been run on Yahoo data**, because it
 needs an outside input.
 
@@ -19,8 +19,8 @@ needs an outside input.
 
 ## The gate
 
-The screen acts only on days when a yes/no input called `analyze` is 1. In the original
-strategy that means the market is not flagged as overbought and the flag is not being
+The screen acts only on days when a yes/no input called `analyze` is 1. That
+means the market is not flagged as overbought and the flag is not being
 cancelled after a market fall. On other days the ranking is used without the screen.
 
 `load_analyze_gate(path)` reads it from a CSV with columns `date` and `analyze`. Days that

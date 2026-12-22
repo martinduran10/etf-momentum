@@ -9,7 +9,7 @@ For each trading day ``t``:
    are at or below the spread on ``t``.
 
 Only past and same-day data enter the rank. The filter then acts one day later
-(:mod:`src.divergence_filter`). The spreadsheet's original percentile is not
+(:mod:`src.divergence_filter`). The first version of the percentile is not
 used, because its early values rank a much later observation
 (``docs/AUDIT.md``).
 """
