@@ -82,3 +82,31 @@ grid is centred on values you already liked, so what does it test?*
 **18. Test on made-up data.**
 Tests check the mechanics, not the performance figures, and run without a download. *Hard
 question: what would catch a change in the results?*
+
+## New data test
+
+This plan was committed before any price after January 30, 2026 was downloaded for this
+repo and before any result for the new period was calculated.
+
+**19. Test the unchanged strategy on days after the design was finished.**
+
+- **Period:** the first trading session after June 18, 2026, when the rebuilt divergence
+  filter was finished, to December 21, 2026. June 19 is a market holiday, so the first
+  session should be June 22. The script stops if the prices disagree.
+- **Runs:** the same five rows, settings and 5 bps cost as the main table.
+- **Earlier prices:** used for the lookbacks, the rankings and whether each filter is in
+  or out on the first day. The rebalancing dates carry on from 2015.
+- **Starting point:** every row starts in cash and buys at the close before the first
+  session, paying the cost. SPY pays once.
+- **Not counted:** January 31 to June 18, 2026. The filter was still being built then, and
+  prices to May 22 had already been used in my first study.
+- **Main results:** unchanged. They still end on January 30, 2026.
+- **Publishing:** the result goes in the README whatever it is. Nothing will be tuned
+  afterwards.
+
+**A weakness known in advance:** only the momentum rules and the divergence filter were
+finished by June 18. The previous-day timing fix and the two-rule overbought rebuild were
+written on December 22, 2026, after the period ended. No prices from the period were used
+to write them, but they are weaker evidence than the divergence filter.
+
+*Hard question: what could six months of data ever show?*
