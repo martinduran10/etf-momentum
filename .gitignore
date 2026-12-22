@@ -1,0 +1,24 @@
+# Price data and user-supplied signal files are never committed
+prices/
+user_data/
+data/*
+!data/universe.csv
+*.parquet
+*.xlsx
+*.xlsm
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+
+# Editors, OS, secrets, logs
+.vscode/
+.idea/
+.DS_Store
+.env
+*.log
