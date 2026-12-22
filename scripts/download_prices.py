@@ -20,10 +20,11 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from src.data import PRICES_FILE, check_closes, load_universe  # noqa: E402
+from src.runs import NEW_END  # noqa: E402
 
 #: The first date gives the 320-day lookback time to fill before the backtest.
 START = "2014-07-03"
-END = "2026-01-30"  # inclusive
+END = NEW_END  # inclusive
 
 
 def download_closes(tickers: list[str], start: str, end: str) -> pd.DataFrame:

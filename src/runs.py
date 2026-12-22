@@ -18,8 +18,15 @@ from .study_costs import annual_turnover, net_returns, traded_notional
 from .study_overbought_proxy import reduced_overbought_signal
 from .study_positions import apply_cash, base_weights, overbought_mask
 
-#: Last day of the reported window.
+#: Last day of the main results.
 END = "2026-01-30"
+
+#: The rebuilt divergence filter was finished on this day.
+DESIGN_DONE = "2026-06-18"
+
+#: New data test (DECISIONS.md, 19): first session after ``DESIGN_DONE``, and end.
+NEW_START = "2026-06-22"
+NEW_END = "2026-12-21"
 
 #: Assumed one-way trading cost in basis points.
 COST_BPS = 5.0
@@ -44,6 +51,16 @@ def check_coverage(signal: pd.Series, days: pd.DatetimeIndex) -> None:
         raise MissingSignalError(
             f"The overbought file must start on or before {needed.date()}."
         )
+
+
+def check_new_period(days: pd.DatetimeIndex) -> None:
+    """Raise unless ``NEW_START`` is the first session after ``DESIGN_DONE``
+    and ``NEW_END`` is a session."""
+    later = days[days > pd.Timestamp(DESIGN_DONE)]
+    if later.empty or later[0] != pd.Timestamp(NEW_START):
+        raise ValueError(f"{NEW_START} is not the first session after {DESIGN_DONE}.")
+    if pd.Timestamp(NEW_END) not in days:
+        raise ValueError(f"The prices have no session on {NEW_END}.")
 
 
 def build_weights(
@@ -86,25 +103,33 @@ def run_all(
     overbought: pd.Series | None = None,
     end: str = END,
     bps: float = COST_BPS,
+    start: str = HEADLINE_START,
 ) -> pd.DataFrame:
     """Metrics of every run after costs, one row per run.
 
-    SPY is bought once at the first close and charged once. Its Sharpe ratio and
-    drawdown use the same added-up returns as the strategy.
+    Prices after ``end`` are dropped before anything is computed. Prices before
+    ``start`` feed the signals, rankings and filter states, but only days from
+    ``start`` to ``end`` are measured. Every row starts from cash and pays to buy
+    its first positions; SPY pays once. Its Sharpe ratio and drawdown use the
+    same added-up returns as the strategy.
     """
     closes = closes.loc[:end]
     returns = compute_simple_returns(closes).fillna(0.0)
-    window = slice(HEADLINE_START, end)
+    window = slice(start, end)
     rows = {}
     for name, weights in build_weights(closes, overbought).items():
-        gross = (weights * returns).sum(axis=1).loc[window]
-        traded = traded_notional(weights, returns).loc[window]
+        # Cut to the window first, so the first day's trade starts from cash.
+        weights = weights.loc[window]
+        gross = (weights * returns.loc[window]).sum(axis=1)
+        traded = traded_notional(weights, returns.loc[window])
         rows[name] = summary(net_returns(gross, traded, bps)) | {
             "turnover": annual_turnover(traded),
-            "days_in_cash": float((weights.loc[window].sum(axis=1) == 0).mean()),
+            "days_in_cash": float((weights.sum(axis=1) == 0).mean()),
         }
     spy = returns["spy"].loc[window].copy()
-    spy.iloc[0] = -bps / 10_000.0  # bought at the first close
+    if start == HEADLINE_START:
+        spy.iloc[0] = 0.0  # the strategy also holds nothing on its first day
+    spy.iloc[0] -= bps / 10_000.0
     rows[SPY] = summary(spy) | {
         "turnover": 252.0 / len(spy),
         "days_in_cash": 0.0,

@@ -9,6 +9,8 @@ free Yahoo Finance prices.
 
 ## Results
 
+### Main results
+
 December 7, 2015 to January 30, 2026, after an assumed 5 bps (0.05%) cost on every buy
 and sell. Prices exclude dividends.
 
@@ -29,6 +31,35 @@ risk taken.
 - **The two overbought rules I could rebuild added little on their own**, and lowered the
   annual return. Two of the four original rules are missing.
 - I have not tested whether any of these differences could be luck.
+
+### New data
+
+I finished the rebuilt divergence filter on June 18, 2026. This table covers the **128
+trading sessions** after that, from June 22 to December 21, 2026, with the same rules,
+settings and costs. I [committed the plan](DECISIONS.md#new-data-test) before calculating
+anything.
+
+| Run | Sharpe | Annual return | Volatility | Max drawdown | Days fully in cash | Annual turnover |
+|---|---|---|---|---|---|---|
+| No overlays | -1.38 | -23.67% | 17.11% | -15.72% | 0% | 11.8x |
+| Rebuilt divergence alone | -1.20 | -20.41% | 16.95% | -15.60% | 1% | 15.5x |
+| Two-rule overbought rebuild | -1.29 | -18.92% | 14.69% | -15.43% | 28% | 24.0x |
+| Two-rule overbought rebuild + rebuilt divergence | -1.29 | -18.92% | 14.69% | -15.43% | 28% | 24.0x |
+| SPY buy-and-hold | -0.15 | -2.64% | 17.49% | -11.86% | 0% | 2.0x |
+
+**Every version lost money and did worse than SPY.** The annual figures scale up about six
+months. The actual losses were 12.0% with no overlays, 10.4% with divergence, 9.6% with
+either overbought version, and 1.3% for SPY.
+
+- **This is too short to prove anything**, for or against the strategy.
+- **The divergence filter was barely tested.** It held cash on one day. The overbought
+  rules were already in cash that day, so the last two strategy rows match.
+- **The overbought rules reduced the loss but did not prevent it**, despite holding cash on
+  28% of days.
+- **January 31 to June 18, 2026 is not counted as new data.** I was still building the
+  filter then.
+- **The overbought rows are weaker evidence.** I wrote that rebuild, and the timing fix
+  described below, in December 2026, after this period. I did not use its prices to do so.
 
 ## How the strategy works
 
@@ -85,7 +116,7 @@ Needs Python 3.12 or later.
 pip install -r requirements.txt
 pytest tests/ -v                      # made-up data, works offline
 python scripts/download_prices.py     # Yahoo Finance, saved to prices/
-python scripts/run_backtest.py        # prints the table above
+python scripts/run_backtest.py        # prints both tables above
 ```
 
 No prices are included here, and git ignores the download folder. Yahoo sometimes revises
@@ -102,8 +133,8 @@ every trading day. See the [file format](docs/OVERBOUGHT.md#using-your-own-file)
 
 ## Limitations
 
-- **Hindsight.** The version tested here was settled after these years had been seen. This
-  is not an out-of-sample test.
+- **Hindsight.** The version tested here was settled after the years in the main results
+  had been seen. Only the short new data test comes later.
 - **The original overbought flags can't be fully reproduced.** They were partly entered
   by hand, so hindsight can't be ruled out. None of the results here use them.
 - **Surviving funds only.** All 43 ETFs still existed at the end. Funds that closed are
